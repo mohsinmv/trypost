@@ -4,8 +4,10 @@ import {
     IconAlertCircle,
     IconAlertTriangle,
     IconBrandFacebook,
+    IconCalendarEvent,
     IconDotsVertical,
     IconExternalLink,
+    IconPlugConnected,
     IconRefresh,
     IconSettings,
     IconTrash,
@@ -37,6 +39,7 @@ import {
     type ChannelListRow,
     type ConnectedAccount,
 } from '@/types/app/social-account';
+import { SocialAccountStatus } from '@/types/social-account-status';
 
 const props = withDefaults(
     defineProps<{
@@ -57,6 +60,11 @@ const emit = defineEmits<{
 const name = computed(() => channelName(props.channel));
 
 const lost = computed(() => isConnectionLost(props.channel));
+
+/** Added by hand to plan posts: not connected yet, so it offers to connect instead of reconnect. */
+const planned = computed(
+    () => props.channel.status === SocialAccountStatus.Planned,
+);
 
 /** A connected channel that lacks a scope a feature needs (`missing_permissions`). */
 const needsPermissions = computed((): boolean => {
@@ -176,6 +184,14 @@ const disconnect = (): void => {
                     <span>{{ $t('channels.list.connection_lost') }}</span>
                 </p>
                 <p
+                    v-else-if="planned"
+                    class="flex min-w-0 items-start gap-1 text-sm text-muted-foreground"
+                    :data-testid="`channel-planned-${channel.id}`"
+                >
+                    <IconCalendarEvent class="mt-[3px] size-3.5 shrink-0" />
+                    <span>{{ $t('channels.planned.not_connected') }}</span>
+                </p>
+                <p
                     v-else-if="needsPermissions"
                     class="flex min-w-0 items-start gap-1 text-sm text-foreground"
                     :data-testid="`channel-permissions-missing-${channel.id}`"
@@ -250,6 +266,17 @@ const disconnect = (): void => {
 
         <div class="flex shrink-0 items-center justify-end gap-1 max-md:order-2">
             <Button
+                v-if="planned"
+                variant="outline"
+                size="sm"
+                class="max-md:hidden"
+                :data-testid="`channel-connect-planned-${channel.id}`"
+                @click="reconnect"
+            >
+                <IconPlugConnected class="size-4" />
+                {{ $t('channels.planned.connect') }}
+            </Button>
+            <Button
                 v-if="needsReconnect"
                 :variant="reconnectVariant"
                 size="sm"
@@ -319,7 +346,11 @@ const disconnect = (): void => {
                                     @click="reconnect"
                                 >
                                     <IconRefresh class="size-4" />
-                                    {{ $t('channels.refresh_connection') }}
+                                    {{
+                                        planned
+                                            ? $t('channels.planned.connect')
+                                            : $t('channels.refresh_connection')
+                                    }}
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem

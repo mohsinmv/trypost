@@ -19,7 +19,12 @@ export const useNetworkConnect = (
         }
     };
 
-    const startConnect = (platform: string, reconnectId?: string) => {
+    /** `planned`: the channel is a planned one, connected for the first time (any account of the network can take its place). */
+    const startConnect = (
+        platform: string,
+        reconnectId?: string,
+        options: { planned?: boolean } = {},
+    ) => {
         const entry = connectEntry(platform);
 
         if (entry === Platform.Telegram) {
@@ -27,8 +32,8 @@ export const useNetworkConnect = (
             return;
         }
 
-        if (entry === Platform.Instagram && !reconnectId) {
-            dialog.openAt('instagram');
+        if (entry === Platform.Instagram && (!reconnectId || options.planned)) {
+            dialog.openAt('instagram', reconnectId);
             return;
         }
 

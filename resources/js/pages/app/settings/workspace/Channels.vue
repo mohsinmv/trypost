@@ -24,6 +24,7 @@ import type {
     ChannelListRow,
     ConnectedAccount,
 } from '@/types/app/social-account';
+import { SocialAccountStatus } from '@/types/social-account-status';
 
 interface ScrollChannelRows {
     data: ChannelListRow[];
@@ -117,7 +118,9 @@ const disconnectDialog = ref<InstanceType<
 > | null>(null);
 
 const reconnectChannel = (channel: ConnectedAccount): void =>
-    startConnect(channel.platform, channel.id);
+    startConnect(channel.platform, channel.id, {
+        planned: channel.status === SocialAccountStatus.Planned,
+    });
 
 const disconnectChannel = (channel: ConnectedAccount): void =>
     disconnectDialog.value?.open(channel);

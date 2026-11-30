@@ -238,3 +238,85 @@ test('choices only the network can list are not required on a planned channel', 
     expect(PostPlatformMetaRules::requiredMetaViolation($planned, []))->toBeNull()
         ->and(PostPlatformMetaRules::requiredMetaViolation($connected, []))->not->toBeNull();
 })->with([Platform::Pinterest, Platform::Discord, Platform::TikTok]);
+
+function connectPlannedChannel(Workspace $workspace, SocialAccount $planned, Platform $platform, string $platformUserId): SocialAccount
+{
+    return SocialAccount::connectIdentity($workspace, $platform, $platformUserId, [
+        'username' => 'real_handle',
+        'display_name' => 'Real account',
+        'access_token' => 'token',
+        'status' => Status::Connected,
+        'error_message' => null,
+        'disconnected_at' => null,
+    ], $planned);
+}
+
+test('connecting a planned channel keeps its posts on the now connected channel', function () {
+    $planned = plannedChannel($this->workspace);
+    $upcoming = plannedPost($planned, $this->user, ['scheduled_at' => now()->addDay()]);
+    $draft = plannedPost($planned, $this->user, ['status' => PostStatus::Draft, 'scheduled_at' => null]);
+
+    $connected = connectPlannedChannel($this->workspace, $planned, Platform::Instagram, 'ig-123');
+
+    expect($connected->id)->toBe($planned->id)
+        ->and($connected->status)->toBe(Status::Connected)
+        ->and($connected->isPlanned())->toBeFalse()
+        ->and($connected->platform_user_id)->toBe('ig-123')
+        ->and($connected->display_name)->toBe('Real account')
+        ->and($upcoming->fresh()->social_account_id)->toBe($planned->id)
+        ->and($upcoming->fresh()->status)->toBe(PostStatus::Scheduled)
+        ->and($draft->fresh()->social_account_id)->toBe($planned->id);
+});
+
+test('posts that were due and never marked as posted become drafts when the channel connects', function () {
+    $planned = plannedChannel($this->workspace);
+    $overdue = plannedPost($planned, $this->user, ['scheduled_at' => now()->subHour()]);
+    $posted = plannedPost($planned, $this->user, ['scheduled_at' => now()->subDay()]);
+    $this->actingAs($this->user)->put(route('app.posts.mark-posted', $posted));
+
+    connectPlannedChannel($this->workspace, $planned, Platform::Instagram, 'ig-123');
+
+    expect($overdue->fresh()->status)->toBe(PostStatus::Draft)
+        ->and($posted->fresh()->status)->toBe(PostStatus::Published);
+
+    $this->artisan(ProcessScheduledPosts::class)->assertSuccessful();
+
+    Queue::assertNotPushed(PublishPost::class);
+});
+
+test('a planned channel hands its posts to the channel already connected for that account', function () {
+    $existing = SocialAccount::factory()->create([
+        'workspace_id' => $this->workspace->id,
+        'platform' => Platform::Instagram,
+        'platform_user_id' => 'ig-123',
+    ]);
+    $planned = plannedChannel($this->workspace);
+    $post = plannedPost($planned, $this->user, ['scheduled_at' => now()->addDay()]);
+
+    $connected = connectPlannedChannel($this->workspace, $planned, Platform::Instagram, 'ig-123');
+
+    expect($connected->id)->toBe($existing->id)
+        ->and(SocialAccount::query()->find($planned->id))->toBeNull()
+        ->and($post->fresh()->social_account_id)->toBe($existing->id)
+        ->and($post->fresh()->status)->toBe(PostStatus::Scheduled);
+});
+
+test('a planned channel connected through another way of the network moves its posts to that way', function () {
+    $planned = plannedChannel($this->workspace, Platform::Instagram);
+    $post = plannedPost($planned, $this->user, ['scheduled_at' => now()->addDay()]);
+
+    $connected = connectPlannedChannel($this->workspace, $planned, Platform::InstagramFacebook, 'ig-456');
+
+    expect($connected->id)->toBe($planned->id)
+        ->and($connected->platform)->toBe(Platform::InstagramFacebook)
+        ->and($post->fresh()->platform)->toBe(Platform::InstagramFacebook);
+});
+
+test('a planned channel of another network is left alone by a connect', function () {
+    $planned = plannedChannel($this->workspace, Platform::LinkedIn);
+
+    $connected = connectPlannedChannel($this->workspace, $planned, Platform::X, 'x-1');
+
+    expect($connected->id)->not->toBe($planned->id)
+        ->and($planned->fresh()->isPlanned())->toBeTrue();
+});

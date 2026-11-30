@@ -10,6 +10,7 @@ use App\Actions\SocialAccount\ApplyChannelDefaults;
 use App\Casts\PostingScheduleCast;
 use App\Enums\Notification\Type;
 use App\Enums\Post\PublishStatus;
+use App\Enums\Post\Status as PostStatusEnum;
 use App\Enums\PostPlatform\ContentType;
 use App\Enums\SocialAccount\GatedFeature;
 use App\Enums\SocialAccount\Platform as SocialPlatform;
@@ -199,6 +200,14 @@ class SocialAccount extends Model
         ];
 
         if (
+            $reconnect?->isPlanned() === true
+            && $reconnect->workspace_id === $workspace->id
+            && $reconnect->platform->network() === $platform->network()
+        ) {
+            return static::connectPlannedChannel($workspace, $reconnect, $platform, $identity, $values);
+        }
+
+        if (
             $reconnect?->workspace_id === $workspace->id
             && $reconnect->platform->network() === $platform->network()
         ) {
@@ -308,6 +317,58 @@ class SocialAccount extends Model
      * the API; failed ones are terminal; a publishing one has a job mid-flight
      * that already read the snapshot it is working from.
      */
+    /**
+     * Connecting a planned channel to the real account keeps every post planned
+     * on it. Any identity of the network may take its place (a planned channel
+     * has no network id to match). The card itself becomes the connected
+     * channel, unless that identity is already connected in the workspace: then
+     * the existing channel takes the planned posts and the planned card goes.
+     *
+     * Posts that were due and still waiting to be posted by hand become drafts
+     * first: they may already be live (posted without "Mark as posted"), and
+     * the scheduler would otherwise send them the minute the channel connects.
+     *
+     * @param  array{platform: string, platform_user_id: string}  $identity
+     * @param  array<string, mixed>  $values
+     */
+    private static function connectPlannedChannel(
+        Workspace $workspace,
+        self $planned,
+        SocialPlatform $platform,
+        array $identity,
+        array $values,
+    ): self {
+        $plannedPlatform = $planned->platform;
+
+        return DB::transaction(function () use ($workspace, $planned, $plannedPlatform, $platform, $identity, $values): self {
+            $planned->posts()
+                ->scheduled()
+                ->where('scheduled_at', '<=', now())
+                ->get()
+                ->each(fn (Post $post): bool => $post->update(['status' => PostStatusEnum::Draft]));
+
+            $existing = $workspace->socialAccounts()->where($identity)->first();
+
+            if ($existing === null) {
+                $planned->update($values);
+
+                static::realignUnpublishedTargets($planned, $plannedPlatform, $platform);
+
+                return $planned;
+            }
+
+            $existing->update($values);
+
+            $planned->posts()->toBase()->update(['social_account_id' => $existing->id]);
+
+            static::realignUnpublishedTargets($existing, $plannedPlatform, $existing->platform);
+
+            $planned->delete();
+
+            return $existing;
+        });
+    }
+
     private static function realignUnpublishedTargets(self $account, SocialPlatform $from, SocialPlatform $to): void
     {
         if ($from === $to) {
