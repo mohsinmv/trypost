@@ -92,6 +92,13 @@ const PLATFORM_META_RULES: Record<string, MetaRule> = {
     },
 };
 
+/** Settings only the network can list (boards, server channels, TikTok privacy): a planned channel has no token to ask for them. */
+const NETWORK_LISTED_PLATFORMS: string[] = [
+    Platform.TikTok,
+    Platform.Pinterest,
+    Platform.Discord,
+];
+
 /**
  * Evaluates a platform's publish-time meta requirements. Single source of truth
  * for the post editor's compliance gate. `content` is the post's plain text;
@@ -101,7 +108,12 @@ export const evaluatePlatformMeta = (
     platform: string,
     meta: Record<string, any>,
     content: string | null = null,
+    planned = false,
 ): { valid: boolean; tooltipKey: string | null } => {
+    if (planned && NETWORK_LISTED_PLATFORMS.includes(platform)) {
+        return { valid: true, tooltipKey: null };
+    }
+
     const rule = PLATFORM_META_RULES[platform];
     if (!rule) return { valid: true, tooltipKey: null };
     return rule(meta ?? {}, content);

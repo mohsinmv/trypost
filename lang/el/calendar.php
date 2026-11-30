@@ -22,6 +22,7 @@ return [
         'custom' => 'Προσαρμοσμένη ώρα',
         'recurring' => 'Επαναλαμβανόμενη',
         'publishing' => 'Δημοσιεύεται',
+        'ready_to_post' => 'Ready to post',
         'published' => 'Δημοσιεύτηκε',
         'deleted' => 'Διαγράφηκε',
         'failed' => 'Απέτυχε',

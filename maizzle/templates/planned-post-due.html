@@ -1,0 +1,19 @@
+<x-main>
+  <x-message authenticated="true">
+    <x-heading>
+      @{{ __('mail.planned_post_due.heading') }}
+    </x-heading>
+
+    <p class="m-0 leading-6">
+      @{{ __('mail.planned_post_due.body', ['workspace' => $workspaceName, 'channel' => $channelName]) }}
+    </p>
+
+    <x-post-preview />
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}">
+      @{{ __('mail.planned_post_due.open_in_app') }}
+    </x-button>
+  </x-message>
+</x-main>

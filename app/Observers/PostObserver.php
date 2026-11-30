@@ -33,6 +33,12 @@ class PostObserver
         if ($post->isDirty('status') && $post->status === PostStatus::Draft) {
             $post->fill(Post::withoutRecurrence());
         }
+
+        // A planned-channel post moved to another time is due again: remind
+        // again when the new time comes.
+        if ($post->exists && $post->isDirty('scheduled_at') && ! $post->isDirty('due_reminder_sent_at')) {
+            $post->due_reminder_sent_at = null;
+        }
     }
 
     public function saved(Post $post): void

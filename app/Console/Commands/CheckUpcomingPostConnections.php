@@ -20,6 +20,7 @@ class CheckUpcomingPostConnections extends Command
         $workspaceIds = Post::query()
             ->scheduled()
             ->whereBetween('scheduled_at', [now(), now()->addHour()])
+            ->offPlannedChannels()
             ->where('publish_status', PublishStatus::Pending)
             ->whereHas('socialAccount')
             ->where(function ($query) {

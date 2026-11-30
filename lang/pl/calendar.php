@@ -22,6 +22,7 @@ return [
         'custom' => 'Własna godzina',
         'recurring' => 'Cykliczny',
         'publishing' => 'Publikowanie',
+        'ready_to_post' => 'Ready to post',
         'published' => 'Opublikowany',
         'deleted' => 'Usunięto',
         'failed' => 'Nieudany',

@@ -8,6 +8,7 @@ use App\Console\Commands\Analytics\DispatchPublicationMetrics;
 use App\Console\Commands\Analytics\RankPostingStreaks;
 use App\Console\Commands\CheckSocialConnections;
 use App\Console\Commands\CheckUpcomingPostConnections;
+use App\Console\Commands\NotifyDuePlannedPosts;
 use App\Console\Commands\ProcessScheduledPosts;
 use App\Console\Commands\PruneExpiredPostHistoryCommand;
 use App\Console\Commands\PruneTemporaryUploadsCommand;
@@ -26,6 +27,7 @@ use App\Support\Analytics\DiscoverySchedule;
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::command(ProcessScheduledPosts::class)->everyMinute()->withoutOverlapping()->onOneServer();
+Schedule::command(NotifyDuePlannedPosts::class)->everyMinute()->withoutOverlapping()->onOneServer();
 Schedule::command(CheckSocialConnections::class)->daily()->withoutOverlapping()->onOneServer();
 Schedule::command(CheckUpcomingPostConnections::class)->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command(RefreshExpiringTokens::class)->everyFifteenMinutes()->withoutOverlapping()->onOneServer();

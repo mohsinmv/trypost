@@ -1238,4 +1238,15 @@ return [
             'too_far' => 'Son tekrar 2038’den önce olmalıdır.',
         ],
     ],
+
+    'planned' => [
+        'ready' => 'Ready to post',
+        'ready_tooltip' => 'This post is due. Post it on the network by hand, then mark it as posted.',
+        'mark_posted' => 'Mark as posted',
+        'marked' => 'Marked as posted.',
+        'errors' => [
+            'not_planned' => 'Only posts on a planned channel can be marked as posted.',
+            'not_markable' => 'This post can no longer be marked as posted.',
+        ],
+    ],
 ];

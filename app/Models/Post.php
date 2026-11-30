@@ -80,6 +80,7 @@ class Post extends Model
         'last_reconciled_at',
         'connection_warning_sent_at',
         'retry_at',
+        'due_reminder_sent_at',
         'publication_updated_at',
     ];
 
@@ -131,6 +132,7 @@ class Post extends Model
             'last_reconciled_at' => 'datetime',
             'connection_warning_sent_at' => 'datetime',
             'retry_at' => 'datetime',
+            'due_reminder_sent_at' => 'datetime',
             'publication_updated_at' => 'datetime',
             'scheduled_before_media_checks' => 'boolean',
         ];
@@ -265,6 +267,24 @@ class Post extends Model
     public function scopeDue(Builder $query): Builder
     {
         return $query->scheduled()->where('scheduled_at', '<=', now());
+    }
+
+    /** Posts on a planned channel (`SocialAccount::isPlanned()`), which TryPost never publishes itself. */
+    public function scopeOnPlannedChannels(Builder $query): Builder
+    {
+        return $query->whereHas('socialAccount', fn (Builder $account): Builder => $account->planned());
+    }
+
+    /** Posts TryPost may publish itself: every post that is not on a planned channel. */
+    public function scopeOffPlannedChannels(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('socialAccount', fn (Builder $account): Builder => $account->planned());
+    }
+
+    /** Due posts on a planned channel nobody has been reminded to post by hand yet. */
+    public function scopeAwaitingDueReminder(Builder $query): Builder
+    {
+        return $query->due()->onPlannedChannels()->whereNull('due_reminder_sent_at');
     }
 
     public function scopeDraft(Builder $query): Builder
@@ -468,6 +488,12 @@ class Post extends Model
     public function hasChannel(): bool
     {
         return filled($this->social_account_id);
+    }
+
+    /** The post's channel is a planned one: it is posted by hand and marked as posted. */
+    public function isOnPlannedChannel(): bool
+    {
+        return $this->socialAccount?->isPlanned() === true;
     }
 
     /**

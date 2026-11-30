@@ -22,6 +22,7 @@ return [
         'custom' => 'Heure choisie',
         'recurring' => 'Récurrent',
         'publishing' => 'Publication en cours',
+        'ready_to_post' => 'Ready to post',
         'published' => 'Publiée',
         'deleted' => 'Supprimée',
         'failed' => 'Échec',

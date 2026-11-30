@@ -22,6 +22,7 @@ return [
         'custom' => '自定义时间',
         'recurring' => '重复',
         'publishing' => '发布中',
+        'ready_to_post' => 'Ready to post',
         'published' => '已发布',
         'deleted' => '已删除',
         'failed' => '已失败',

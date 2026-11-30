@@ -22,6 +22,7 @@ return [
         'custom' => '지정 시간',
         'recurring' => '반복',
         'publishing' => '게시 중',
+        'ready_to_post' => 'Ready to post',
         'published' => '게시됨',
         'deleted' => '삭제됨',
         'failed' => '실패',

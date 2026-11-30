@@ -16,7 +16,10 @@ import {
     isConnectionLost,
     type VerifiedBadge as VerifiedBadgeType,
 } from '@/types/app/social-account';
-import type { SocialAccountStatusValue } from '@/types/social-account-status';
+import {
+    SocialAccountStatus,
+    type SocialAccountStatusValue,
+} from '@/types/social-account-status';
 
 type ChannelAvatarSize = 20 | 24 | 28 | 32 | 40 | 44 | 64;
 
@@ -143,6 +146,7 @@ const ringClasses: Record<ChannelAvatarRing, string> = {
 };
 
 const disconnected = computed(() => isConnectionLost({ status: props.status }));
+const planned = computed(() => props.status === SocialAccountStatus.Planned);
 </script>
 
 <template>
@@ -196,6 +200,29 @@ const disconnected = computed(() => isConnectionLost({ status: props.status }));
                 </TooltipTrigger>
                 <TooltipContent>
                     {{ $t('channels.connection_lost_hint') }}
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider v-else-if="planned" :delay-duration="200">
+            <Tooltip>
+                <TooltipTrigger as-child>
+                    <span
+                        role="img"
+                        :aria-label="$t('channels.planned.badge_tooltip')"
+                        :class="[
+                            'absolute z-10 rounded-full bg-sky-500 ring-2',
+                            spec.dot,
+                            ringClasses[ring],
+                        ]"
+                        :data-testid="
+                            accountId
+                                ? `channel-avatar-planned-${accountId}`
+                                : 'channel-avatar-planned'
+                        "
+                    />
+                </TooltipTrigger>
+                <TooltipContent>
+                    {{ $t('channels.planned.badge_tooltip') }}
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>

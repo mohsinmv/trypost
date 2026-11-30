@@ -171,4 +171,12 @@ return [
         'expiry' => 'Questo invito scade tra 7 giorni.',
     ],
 
+    'planned_post_due' => [
+        'subject' => 'Time to post on :channel',
+        'title' => 'A planned post is due',
+        'preview' => 'Post it by hand, then mark it as posted in TryPost.',
+        'heading' => 'Time to post',
+        'body' => 'A post for :channel in the :workspace workspace is due. TryPost does not publish to planned channels, so post it on the network yourself, then mark it as posted in TryPost.',
+        'open_in_app' => 'Open in TryPost',
+    ],
 ];

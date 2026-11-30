@@ -22,6 +22,7 @@ return [
         'custom' => 'Eigene Zeit',
         'recurring' => 'Wiederkehrend',
         'publishing' => 'Wird veröffentlicht',
+        'ready_to_post' => 'Ready to post',
         'published' => 'Veröffentlicht',
         'deleted' => 'Gelöscht',
         'failed' => 'Fehlgeschlagen',

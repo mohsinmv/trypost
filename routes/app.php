@@ -33,11 +33,13 @@ use App\Http\Controllers\App\MediaFileController;
 use App\Http\Controllers\App\MediaImportController;
 use App\Http\Controllers\App\MediaUploadController;
 use App\Http\Controllers\App\PinterestBoardController;
+use App\Http\Controllers\App\PlannedChannelController;
 use App\Http\Controllers\App\PostAiAssistantController;
 use App\Http\Controllers\App\PostApprovalController;
 use App\Http\Controllers\App\PostController;
 use App\Http\Controllers\App\PostGroupController;
 use App\Http\Controllers\App\PostLabelController;
+use App\Http\Controllers\App\PostManualPublicationController;
 use App\Http\Controllers\App\PostNoteController;
 use App\Http\Controllers\App\PostNoteMentionableController;
 use App\Http\Controllers\App\PostNoteReactionController;
@@ -220,6 +222,7 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
 
     Route::get('settings/workspace/channels', [ChannelController::class, 'index'])->name('app.workspace.channels');
     Route::put('settings/workspace/channels/order', [ChannelController::class, 'reorder'])->name('app.channels.reorder');
+    Route::post('settings/workspace/channels/planned', [PlannedChannelController::class, 'store'])->name('app.channels.planned.store');
     Route::get('channels/{account}/publish', [ChannelController::class, 'publish'])->name('app.channels.publish');
     Route::get('channels/{account}/grid', [ChannelController::class, 'grid'])->name('app.channels.grid');
     Route::get('channels/{account}/calendar/{view?}', [ChannelController::class, 'calendar'])
@@ -261,6 +264,7 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::put('posts/{post}/approve', [PostApprovalController::class, 'approve'])->name('app.posts.approve');
     Route::put('posts/{post}/reject', [PostApprovalController::class, 'reject'])->name('app.posts.reject');
     Route::patch('posts/{post}/labels', [PostLabelController::class, 'update'])->name('app.posts.labels.update');
+    Route::put('posts/{post}/mark-posted', [PostManualPublicationController::class, 'store'])->name('app.posts.mark-posted');
     Route::patch('posts/{post}/recurrence', [PostRecurrenceController::class, 'update'])->name('app.posts.recurrence.update');
     Route::delete('posts/{post}/recurrence', [PostRecurrenceController::class, 'destroy'])->name('app.posts.recurrence.destroy');
     Route::get('posts/{post}/group', [PostGroupController::class, 'show'])->name('app.posts.group.show');
