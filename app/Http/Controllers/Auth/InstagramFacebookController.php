@@ -126,7 +126,7 @@ class InstagramFacebookController extends MetaController
      */
     private function fetchMissingInstagramAccountId(?SocialAccount $reconnect): void
     {
-        if ($reconnect?->platform !== SocialPlatform::Instagram || filled(data_get($reconnect->meta, 'ig_user_id'))) {
+        if ($reconnect?->platform !== SocialPlatform::Instagram || $reconnect->isPlanned() || filled(data_get($reconnect->meta, 'ig_user_id'))) {
             return;
         }
 

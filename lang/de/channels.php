@@ -328,5 +328,7 @@ return [
         'badge_tooltip' => 'Not connected: posts on this channel are posted by hand.',
         'created' => 'Planned channel added.',
         'error' => 'The planned channel could not be added. Try again.',
+        'not_connected' => 'Planned: not connected yet',
+        'connect' => 'Connect account',
     ],
 ];

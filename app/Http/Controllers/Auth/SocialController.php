@@ -372,7 +372,8 @@ class SocialController extends Controller
      */
     protected function connectableIdentities(Workspace $workspace, array $identities, ?SocialAccount $reconnect): array
     {
-        if ($reconnect !== null) {
+        // A planned channel has no network id to match: any account of the network may take its place.
+        if ($reconnect !== null && ! $reconnect->isPlanned()) {
             return array_values(array_filter(
                 $identities,
                 fn (array $identity): bool => self::isIdentityOf($reconnect, $identity),
@@ -566,12 +567,14 @@ class SocialController extends Controller
     {
         $prepared = collect($identities)->map(fn (array $identity): array => [$identity, $this->accountValues($identity, $reconnect)]);
 
-        $accounts = DB::transaction(fn (): Collection => $prepared->map(fn (array $entry): SocialAccount => SocialAccount::connectIdentity(
+        // A planned channel becomes one account: the first identity picked takes its
+        // place and any other picked identity connects as a channel of its own.
+        $accounts = DB::transaction(fn (): Collection => $prepared->map(fn (array $entry, int $index): SocialAccount => SocialAccount::connectIdentity(
             $workspace,
             SocialPlatform::from((string) data_get($entry, '0.platform')),
             (string) data_get($entry, '0.platform_user_id'),
             $entry[1],
-            $reconnect,
+            $reconnect?->isPlanned() === true && $index > 0 ? null : $reconnect,
         )));
 
         $accounts->each(fn (SocialAccount $account) => $this->afterConnected($account));
