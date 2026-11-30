@@ -197,6 +197,19 @@ class SocialAccountFactory extends Factory
         ]);
     }
 
+    /** A channel added by hand to plan posts, with no token (CreatePlannedChannel). */
+    public function planned(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Status::Planned,
+            'platform_user_id' => 'planned:'.$this->faker->uuid(),
+            'access_token' => '',
+            'refresh_token' => null,
+            'token_expires_at' => null,
+            'scopes' => null,
+        ]);
+    }
+
     public function tokenExpired(): static
     {
         return $this->state(fn (array $attributes) => [

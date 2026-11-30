@@ -311,4 +311,22 @@ return [
             'member_message' => ':network 릴스에 커버를 추가하려면 워크스페이스 관리자가 이 채널을 다시 연결해야 합니다.',
         ],
     ],
+
+    'planned' => [
+        'cta' => 'Plan a channel without connecting it',
+        'title' => 'Add a planned channel',
+        'description' => 'Plan and schedule posts for a network you have not connected yet. TryPost will not publish them: when a post is due, you get an email to post it by hand, then you mark it as posted.',
+        'fields' => [
+            'network' => 'Network',
+            'name' => 'Channel name',
+            'username' => 'Handle (optional)',
+        ],
+        'name_placeholder' => 'e.g. Company Instagram',
+        'username_placeholder' => '@handle',
+        'submit' => 'Add planned channel',
+        'badge' => 'Planned',
+        'badge_tooltip' => 'Not connected: posts on this channel are posted by hand.',
+        'created' => 'Planned channel added.',
+        'error' => 'The planned channel could not be added. Try again.',
+    ],
 ];

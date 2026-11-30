@@ -22,6 +22,7 @@ class ProcessScheduledPosts extends Command
     {
         Post::query()
             ->due()
+            ->offPlannedChannels()
             ->each(function (Post $post) {
                 try {
                     $claimed = Post::where('id', $post->id)

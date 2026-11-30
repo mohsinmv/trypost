@@ -452,14 +452,17 @@ class PostPlatformMetaRules
         $topicType = TopicType::fromMeta(data_get($meta, 'topic_type'));
         $ctaAction = CtaAction::fromMeta(data_get($meta, 'call_to_action.action_type'));
         $needsGoogleBusinessEvent = $platform === Platform::GoogleBusiness && $topicType->requiresEvent();
+        // A planned channel has no token to list boards, server channels or TikTok
+        // privacy options, so those choices wait until it is posted by hand.
+        $asksTheNetwork = $account?->isPlanned() !== true;
 
         return match (true) {
             $platform === Platform::YouTube => self::youtubeDescriptionViolation($meta) ?? YouTubeMetadata::violation($meta),
-            $platform === Platform::TikTok => self::tiktokPrivacyViolation($meta),
+            $platform === Platform::TikTok && $asksTheNetwork => self::tiktokPrivacyViolation($meta),
             $type === ContentType::InstagramReel => self::instagramReelViolation($platform, $meta),
             $type?->isPoll() === true => $type->poll()::firstViolation($meta),
-            $platform === Platform::Pinterest && blank(data_get($meta, 'board_id')) => ['board_id', trans('posts.form.pinterest.board_required')],
-            $platform === Platform::Discord && blank(data_get($meta, 'channel_id')) => ['channel_id', trans('posts.form.discord.channel_required')],
+            $platform === Platform::Pinterest && $asksTheNetwork && blank(data_get($meta, 'board_id')) => ['board_id', trans('posts.form.pinterest.board_required')],
+            $platform === Platform::Discord && $asksTheNetwork && blank(data_get($meta, 'channel_id')) => ['channel_id', trans('posts.form.discord.channel_required')],
             $needsGoogleBusinessEvent
                 && blank(data_get($meta, 'event.title')) => [
                     'event.title',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
     IconAlertCircle,
+    IconBellRinging,
     IconCircleCheck,
     IconHourglass,
     IconListNumbers,
@@ -26,12 +27,14 @@ import { useCalendarDragContext } from '@/composables/app/calendar/useCalendarDr
 import { usePostCardMenuActions } from '@/composables/app/publish/usePostCardMenuActions';
 import { useWorkspaceAbilities } from '@/composables/app/useWorkspaceAbilities';
 import date from '@/date';
+import dayjs from '@/dayjs';
 import { postChannelLabel, postThumbnail } from '@/lib/app/postCard';
 import { isDeletedOnNetwork } from '@/lib/app/postNetwork';
 import { isImage } from '@/lib/mediaType';
 import { htmlToPlainText } from '@/lib/utils';
 import { PostStatus, ScheduleMode } from '@/types/app/post';
 import type { CalendarPost } from '@/types/app/publish';
+import { SocialAccountStatus } from '@/types/social-account-status';
 
 defineOptions({ inheritAttrs: false });
 
@@ -83,6 +86,7 @@ type StatusKey =
     | 'custom'
     | 'recurring'
     | 'publishing'
+    | 'ready_to_post'
     | 'published'
     | 'deleted'
     | 'failed';
@@ -100,6 +104,7 @@ const STATUS_MARKERS: Record<StatusKey, StatusMarker> = {
     custom: { icon: IconPin, tone: 'text-muted-foreground', testId: 'post-schedule-mode' },
     recurring: { icon: IconRepeat, tone: 'text-muted-foreground', testId: 'calendar-post-recurring' },
     publishing: { icon: IconSend, tone: 'text-muted-foreground', testId: 'calendar-post-publishing' },
+    ready_to_post: { icon: IconBellRinging, tone: 'text-sky-600 dark:text-sky-400', testId: 'calendar-post-ready-to-post' },
     published: { icon: IconCircleCheck, tone: 'text-success', testId: 'calendar-post-published' },
     deleted: { icon: IconTrashX, tone: 'text-destructive', testId: 'calendar-post-deleted' },
     failed: { icon: IconAlertCircle, tone: 'text-destructive', testId: 'calendar-post-failed' },
@@ -114,6 +119,15 @@ const statusKey = computed((): StatusKey => {
 
     if (status !== PostStatus.Scheduled) {
         return status as StatusKey;
+    }
+
+    // A planned channel never publishes: once due, the post waits to be posted by hand.
+    if (
+        props.post.social_account?.status === SocialAccountStatus.Planned &&
+        props.post.scheduled_at &&
+        !dayjs(props.post.scheduled_at).isAfter(dayjs())
+    ) {
+        return 'ready_to_post';
     }
 
     if (recurrence_frequency) {

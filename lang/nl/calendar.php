@@ -22,6 +22,7 @@ return [
         'custom' => 'Eigen tijd',
         'recurring' => 'Terugkerend',
         'publishing' => 'Publiceren',
+        'ready_to_post' => 'Ready to post',
         'published' => 'Gepubliceerd',
         'deleted' => 'Verwijderd',
         'failed' => 'Mislukt',

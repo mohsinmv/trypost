@@ -230,6 +230,7 @@ import type {
 import type { ThreadReply } from '@/types/app/thread-reply';
 import type { TikTokPrivacyLevelValue } from '@/types/app/tiktok-privacy';
 import { GatedFeature } from '@/types/channel-permission';
+import { SocialAccountStatus } from '@/types/social-account-status';
 
 const props = withDefaults(
     defineProps<{
@@ -1556,6 +1557,7 @@ const destinationIssues = (account: ComposerAccount): DestinationIssue[] => {
         account.platform,
         destination.meta ?? {},
         htmlToPlainText(destination.content ?? ''),
+        account.status === SocialAccountStatus.Planned,
     );
     const issues: DestinationIssue[] = [];
 
@@ -1723,6 +1725,7 @@ const metaRequirement = (account: ComposerAccount): string | null => {
         account.platform,
         destination.meta ?? {},
         htmlToPlainText(destination.content ?? ''),
+        account.status === SocialAccountStatus.Planned,
     );
 
     return result.valid ? null : result.tooltipKey;

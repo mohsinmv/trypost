@@ -22,6 +22,7 @@ return [
         'custom' => 'Özel saat',
         'recurring' => 'Yinelenen',
         'publishing' => 'Yayınlanıyor',
+        'ready_to_post' => 'Ready to post',
         'published' => 'Yayınlandı',
         'deleted' => 'Silindi',
         'failed' => 'Başarısız',

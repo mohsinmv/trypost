@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner';
 
 import { duplicate as duplicatePost } from '@/actions/App/Http/Controllers/App/PostController';
 import { update as updatePostLabels } from '@/actions/App/Http/Controllers/App/PostLabelController';
+import { store as markPostAsPosted } from '@/actions/App/Http/Controllers/App/PostManualPublicationController';
 import { update as updatePostSchedule } from '@/actions/App/Http/Controllers/App/PostScheduleController';
 import { openPostComposer } from '@/composables/app/useGlobalPostComposer';
 import { rememberInAppPush } from '@/lib/app/inAppHistory';
@@ -81,6 +82,28 @@ export const schedulePostCard = (
         {
             ...options,
             preserveScroll: true,
+            onError: toastFirstError,
+        },
+    );
+};
+
+/** A planned-channel post someone posted on the network by hand: settle it as published. */
+export const markPostCardAsPosted = (
+    postId: string,
+    options: {
+        only?: string[];
+        reset?: string[];
+    } = {},
+): void => {
+    router.put(
+        markPostAsPosted.url(postId),
+        {},
+        {
+            ...options,
+            preserveScroll: true,
+            onSuccess: () => {
+                toast.success(trans('posts.planned.marked'));
+            },
             onError: toastFirstError,
         },
     );

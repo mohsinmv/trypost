@@ -22,6 +22,7 @@ return [
         'custom' => 'وقت مخصص',
         'recurring' => 'متكرر',
         'publishing' => 'قيد النشر',
+        'ready_to_post' => 'Ready to post',
         'published' => 'منشور',
         'deleted' => 'محذوف',
         'failed' => 'فشل',

@@ -14,4 +14,5 @@ enum Type: string
     case Collaboration = 'collaboration';
     case PostReady = 'post_ready';
     case MentionedInComment = 'mentioned_in_comment';
+    case PlannedPostDue = 'planned_post_due';
 }

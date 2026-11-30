@@ -4,6 +4,7 @@ import {
     IconArrowDown,
     IconArrowsMaximize,
     IconArrowUp,
+    IconCircleCheck,
     IconCopyPlus,
     IconDotsVertical,
     IconFileArrowLeft,
@@ -30,6 +31,7 @@ import { isRecurring } from '@/lib/app/recurrence';
 import { filled } from '@/lib/helpers';
 import { PostStatus } from '@/types/app/post';
 import type { PostCard, PostCardMenuAction } from '@/types/app/publish';
+import { SocialAccountStatus } from '@/types/social-account-status';
 
 const props = withDefaults(
     defineProps<{
@@ -69,6 +71,16 @@ const isScheduled = computed(
     () => props.post.status === PostStatus.Scheduled,
 );
 const isDraft = computed(() => props.post.status === PostStatus.Draft);
+/** Posts on a planned channel are posted by hand, never published by TryPost. */
+const onPlannedChannel = computed(
+    () => props.post.social_account?.status === SocialAccountStatus.Planned,
+);
+const canMarkPosted = computed(
+    () =>
+        onPlannedChannel.value &&
+        canPublishDirectly.value &&
+        (isDraft.value || isScheduled.value),
+);
 const canRecur = computed(
     () => isScheduled.value && props.post.scheduled_at !== null,
 );
@@ -101,12 +113,20 @@ const isMovable = computed(
                     :data-testid="`post-card-menu-content-${testKey}`"
                 >
                     <DropdownMenuItem
-                        v-if="isDraft && canPublishDirectly"
+                        v-if="isDraft && canPublishDirectly && !onPlannedChannel"
                         :data-testid="`post-publish-now-${testKey}`"
                         @click="emit('select', 'publish_now')"
                     >
                         <IconSend class="size-4" />
                         {{ $t('posts.publish.actions.publish_now') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                        v-if="canMarkPosted"
+                        :data-testid="`post-mark-posted-${testKey}`"
+                        @click="emit('select', 'mark_posted')"
+                    >
+                        <IconCircleCheck class="size-4" />
+                        {{ $t('posts.planned.mark_posted') }}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         v-if="isScheduled"

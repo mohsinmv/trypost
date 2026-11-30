@@ -311,4 +311,22 @@ return [
             'member_message' => 'Για να προσθέσετε εξώφυλλο στα Reels στο :network, ένας διαχειριστής του χώρου εργασίας πρέπει να επανασυνδέσει αυτό το κανάλι.',
         ],
     ],
+
+    'planned' => [
+        'cta' => 'Plan a channel without connecting it',
+        'title' => 'Add a planned channel',
+        'description' => 'Plan and schedule posts for a network you have not connected yet. TryPost will not publish them: when a post is due, you get an email to post it by hand, then you mark it as posted.',
+        'fields' => [
+            'network' => 'Network',
+            'name' => 'Channel name',
+            'username' => 'Handle (optional)',
+        ],
+        'name_placeholder' => 'e.g. Company Instagram',
+        'username_placeholder' => '@handle',
+        'submit' => 'Add planned channel',
+        'badge' => 'Planned',
+        'badge_tooltip' => 'Not connected: posts on this channel are posted by hand.',
+        'created' => 'Planned channel added.',
+        'error' => 'The planned channel could not be added. Try again.',
+    ],
 ];

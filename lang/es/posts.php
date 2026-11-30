@@ -1239,4 +1239,15 @@ return [
             'too_far' => 'La última repetición debe ser antes de 2038.',
         ],
     ],
+
+    'planned' => [
+        'ready' => 'Ready to post',
+        'ready_tooltip' => 'This post is due. Post it on the network by hand, then mark it as posted.',
+        'mark_posted' => 'Mark as posted',
+        'marked' => 'Marked as posted.',
+        'errors' => [
+            'not_planned' => 'Only posts on a planned channel can be marked as posted.',
+            'not_markable' => 'This post can no longer be marked as posted.',
+        ],
+    ],
 ];

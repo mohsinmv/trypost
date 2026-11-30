@@ -596,9 +596,24 @@ class SocialAccount extends Model
         return $this->status === Status::Disconnected || $this->status === Status::TokenExpired;
     }
 
+    /**
+     * A planned channel was added by hand to plan posts for a network that is
+     * not connected yet. It has no token: nothing is ever sent to the network
+     * through it, and its due posts wait for someone to post them by hand.
+     */
+    public function isPlanned(): bool
+    {
+        return $this->status === Status::Planned;
+    }
+
     public function scopeConnected(Builder $query): Builder
     {
         return $query->where('status', Status::Connected);
+    }
+
+    public function scopePlanned(Builder $query): Builder
+    {
+        return $query->where('status', Status::Planned);
     }
 
     public function scopeIncludedInAnalytics(Builder $query): Builder

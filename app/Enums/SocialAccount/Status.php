@@ -9,6 +9,8 @@ enum Status: string
     case Connected = 'connected';
     case Disconnected = 'disconnected';
     case TokenExpired = 'token_expired';
+    /** Added by hand to plan posts for a network that is not connected yet: no token, never published to. */
+    case Planned = 'planned';
 
     public function label(): string
     {
@@ -16,6 +18,7 @@ enum Status: string
             self::Connected => 'Connected',
             self::Disconnected => 'Disconnected',
             self::TokenExpired => 'Token Expired',
+            self::Planned => 'Planned',
         };
     }
 
@@ -25,6 +28,7 @@ enum Status: string
             self::Connected => 'green',
             self::Disconnected => 'red',
             self::TokenExpired => 'red',
+            self::Planned => 'blue',
         };
     }
 }

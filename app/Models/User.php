@@ -179,7 +179,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
         return match ($type) {
             NotificationType::PostReady, NotificationType::MentionedInComment => false,
-            NotificationType::PostPublished => $preference->post_published ?? true,
+            NotificationType::PostPublished, NotificationType::PlannedPostDue => $preference->post_published ?? true,
             NotificationType::PostFailed => $preference->post_failed ?? true,
             NotificationType::AccountDisconnected, NotificationType::PostAtRisk => $preference->account_disconnected ?? true,
             NotificationType::PostNoteAdded => $preference->post_note_added ?? true,

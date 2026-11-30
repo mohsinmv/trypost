@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import {
-    IconArrowLeft,
-} from '@tabler/icons-vue';
+import { IconArrowLeft, IconCalendarPlus } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
 import ChannelPlatformGrid from '@/components/app/channels/ChannelPlatformGrid.vue';
 import ConnectChannelDetails from '@/components/app/channels/ConnectChannelDetails.vue';
 import InstagramConnectStep from '@/components/app/channels/InstagramConnectStep.vue';
 import InstagramFacebookRequirementsStep from '@/components/app/channels/InstagramFacebookRequirementsStep.vue';
+import PlannedChannelStep from '@/components/app/channels/PlannedChannelStep.vue';
 import TelegramConnectStep from '@/components/app/channels/TelegramConnectStep.vue';
 import { Button } from '@/components/ui/button';
 import { DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -101,6 +100,17 @@ const selectInstagramMethod = (method: string): void => {
                     @select="selectPlatform"
                     @details="showDetails"
                 />
+                <div class="flex justify-center px-4 pb-6">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        data-testid="connect-channel-planned"
+                        @click="goTo('planned')"
+                    >
+                        <IconCalendarPlus class="size-4" aria-hidden="true" />
+                        {{ $t('channels.planned.cta') }}
+                    </Button>
+                </div>
             </div>
         </div>
 
@@ -129,6 +139,11 @@ const selectInstagramMethod = (method: string): void => {
                 v-else-if="state.step === 'telegram'"
                 :reconnect-id="state.reconnectId"
                 @connected="(result) => emit('connected', result)"
+            />
+            <PlannedChannelStep
+                v-else-if="state.step === 'planned'"
+                :platforms="platforms"
+                @created="(result) => emit('connected', result)"
             />
         </template>
     </div>

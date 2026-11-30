@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Actions\Post\FinalizePostPublication;
+use App\Enums\Post\Status as PostStatus;
 use App\Models\Post;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -21,6 +22,18 @@ class PublishPost implements ShouldQueue
 
     public function handle(): void
     {
+        if ($this->post->isOnPlannedChannel()) {
+            // Nothing goes out through a planned channel. "Publish now" on one
+            // lands back on the calendar as due, ready for someone to post it
+            // by hand (NotifyDuePlannedPosts reminds them, MarkPostAsPosted settles it).
+            $this->post->update([
+                'status' => PostStatus::Scheduled,
+                'scheduled_at' => $this->post->scheduled_at?->isPast() ? $this->post->scheduled_at : now(),
+            ]);
+
+            return;
+        }
+
         $this->post->markAsPublishing();
 
         if (! $this->post->hasChannel()) {

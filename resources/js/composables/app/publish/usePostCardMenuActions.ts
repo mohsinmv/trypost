@@ -6,6 +6,7 @@ import {
     copyPostCardLink,
     deletePostCardKey,
     duplicatePostCard,
+    markPostCardAsPosted,
     editPostCardUrlKey,
     schedulePostCard,
     sharePostCardLink,
@@ -106,6 +107,9 @@ export const usePostCardMenuActions = (
         switch (action) {
             case 'publish_now':
                 schedule(target, 'publish_now');
+                break;
+            case 'mark_posted':
+                markPostCardAsPosted(target.id, pageReload());
                 break;
             case 'duplicate':
                 duplicatePostCard(target);

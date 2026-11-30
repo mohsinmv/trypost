@@ -157,6 +157,7 @@ export type PostScheduleAction = 'draft' | 'publish_now' | 'queue_next' | 'queue
 
 export type PostCardMenuAction =
     | 'publish_now'
+    | 'mark_posted'
     | 'move_top'
     | 'move_up'
     | 'move_down'

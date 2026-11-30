@@ -22,6 +22,7 @@ return [
         'custom' => 'Своё время',
         'recurring' => 'Повторяется',
         'publishing' => 'Публикуется',
+        'ready_to_post' => 'Ready to post',
         'published' => 'Опубликован',
         'deleted' => 'Удалён',
         'failed' => 'Ошибка',

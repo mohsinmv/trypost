@@ -22,6 +22,7 @@ return [
         'custom' => 'Waktu kustom',
         'recurring' => 'Berulang',
         'publishing' => 'Sedang diterbitkan',
+        'ready_to_post' => 'Ready to post',
         'published' => 'Diterbitkan',
         'deleted' => 'Dihapus',
         'failed' => 'Gagal',

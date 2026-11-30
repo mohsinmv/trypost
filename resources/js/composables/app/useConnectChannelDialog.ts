@@ -5,7 +5,8 @@ export type ConnectChannelStep =
     | 'details'
     | 'instagram'
     | 'instagram-facebook'
-    | 'telegram';
+    | 'telegram'
+    | 'planned';
 
 export interface ConnectChannelState {
     id: number;

@@ -22,6 +22,7 @@ return [
         'custom' => '指定の時刻',
         'recurring' => '繰り返し',
         'publishing' => '公開中',
+        'ready_to_post' => 'Ready to post',
         'published' => '公開済み',
         'deleted' => '削除済み',
         'failed' => '失敗',
