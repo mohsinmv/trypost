@@ -1,0 +1,125 @@
+# TryPost for calendar.muhammadmuhsin.in, built by Coolify straight from this fork
+# (Docker Compose build pack, compose file: /docker-compose.coolify.yaml).
+# No secrets in this repo: Coolify generates DB/Reverb passwords; start.sh
+# generates APP_KEY + Passport keys once and keeps them in the storage volume.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: coolify
+      args:
+        VITE_REVERB_APP_KEY: trypost-reverb-key
+    restart: unless-stopped
+    environment:
+      APP_NAME: TryPost
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:-}
+      APP_URL: ${APP_URL:-https://calendar.muhammadmuhsin.in}
+      SELF_HOSTED: "true"
+      TRYPOST_TARGET: production
+      TRUSTED_PROXIES: "*"
+      DB_CONNECTION: pgsql
+      DB_HOST: pgsql
+      DB_PORT: "5432"
+      DB_DATABASE: trypost
+      DB_USERNAME: trypost
+      DB_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      QUEUE_CONNECTION: redis
+      CACHE_STORE: redis
+      SESSION_DRIVER: database
+      BROADCAST_CONNECTION: reverb
+      REVERB_APP_ID: "1001"
+      REVERB_APP_KEY: trypost-reverb-key
+      REVERB_APP_SECRET: ${SERVICE_PASSWORD_REVERB}
+      REVERB_HOST: localhost
+      REVERB_PORT: "8080"
+      REVERB_SCHEME: http
+      PASSPORT_PRIVATE_KEY_B64: ${PASSPORT_PRIVATE_KEY_B64:-}
+      PASSPORT_PUBLIC_KEY_B64: ${PASSPORT_PUBLIC_KEY_B64:-}
+      FILESYSTEM_DISK: public
+      MAIL_MAILER: ${MAIL_MAILER:-smtp}
+      MAIL_HOST: ${MAIL_HOST:-smtp.resend.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-resend}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}   # Resend API key (sending access)
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@muhammadmuhsin.in}
+      MAIL_FROM_NAME: TryPost
+
+      # ===== Social networks: fill the ID/secret in Coolify, callbacks are preset =====
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+      LINKEDIN_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/linkedin/callback
+      X_CLIENT_ID: ${X_CLIENT_ID:-}
+      X_CLIENT_SECRET: ${X_CLIENT_SECRET:-}
+      X_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/x/callback
+      FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
+      FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+      FACEBOOK_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/facebook/callback
+      INSTAGRAM_CLIENT_ID: ${INSTAGRAM_CLIENT_ID:-}
+      INSTAGRAM_CLIENT_SECRET: ${INSTAGRAM_CLIENT_SECRET:-}
+      INSTAGRAM_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/instagram/callback
+      THREADS_CLIENT_ID: ${THREADS_CLIENT_ID:-}
+      THREADS_CLIENT_SECRET: ${THREADS_CLIENT_SECRET:-}
+      THREADS_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/threads/callback
+      TIKTOK_CLIENT_ID: ${TIKTOK_CLIENT_ID:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      TIKTOK_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/tiktok/callback
+      PINTEREST_CLIENT_ID: ${PINTEREST_CLIENT_ID:-}
+      PINTEREST_CLIENT_SECRET: ${PINTEREST_CLIENT_SECRET:-}
+      PINTEREST_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/pinterest/callback
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/youtube/callback
+      GOOGLE_BUSINESS_CLIENT_ID: ${GOOGLE_BUSINESS_CLIENT_ID:-}
+      GOOGLE_BUSINESS_CLIENT_SECRET: ${GOOGLE_BUSINESS_CLIENT_SECRET:-}
+      GOOGLE_BUSINESS_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/google-business/callback
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      DISCORD_CLIENT_REDIRECT: https://calendar.muhammadmuhsin.in/accounts/discord/callback
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_WEBHOOK_SECRET: ${SERVICE_PASSWORD_TELEGRAM}
+    volumes:
+      - trypost-storage:/var/www/html/storage/app
+    depends_on:
+      pgsql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  pgsql:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: trypost
+      POSTGRES_USER: trypost
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - trypost-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trypost -d trypost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - trypost-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  trypost-storage:
+  trypost-pgdata:
+  trypost-redis:

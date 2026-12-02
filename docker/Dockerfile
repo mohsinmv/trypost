@@ -216,3 +216,14 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl -fsS http://127.0.0.1/up || exit 1
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
+# ----------------------------------------------------------------------------
+# Stage 8: coolify — production plus this install's start script and pages
+# (calendar.muhammadmuhsin.in, built by Coolify straight from this fork)
+# ----------------------------------------------------------------------------
+FROM production AS coolify
+
+COPY --chmod=755 docker/coolify/start.sh /usr/local/bin/start.sh
+COPY --chmod=644 docker/coolify/public/ /var/www/html/public/
+
+ENTRYPOINT ["/usr/local/bin/start.sh"]
