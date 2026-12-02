@@ -320,3 +320,34 @@ test('a planned channel of another network is left alone by a connect', function
     expect($connected->id)->not->toBe($planned->id)
         ->and($planned->fresh()->isPlanned())->toBeTrue();
 });
+
+test('networks without a developer app are offered as planned channels', function () {
+    config([
+        'services.instagram.client_id' => null,
+        'services.facebook.client_id' => null,
+        'services.linkedin-openid.client_id' => null,
+        'services.x.client_id' => 'x-client',
+    ]);
+
+    $options = collect(Platform::connectableOptions())->keyBy('value');
+
+    expect(data_get($options, 'instagram.has_credentials'))->toBeFalse()
+        ->and(data_get($options, 'linkedin.has_credentials'))->toBeFalse()
+        ->and(data_get($options, 'x.has_credentials'))->toBeTrue()
+        ->and(data_get($options, 'bluesky.has_credentials'))->toBeTrue()
+        ->and(data_get($options, 'mastodon.has_credentials'))->toBeTrue();
+});
+
+test('instagram offers only the ways this install can log in with', function () {
+    config([
+        'trypost.platforms.instagram.enabled' => true,
+        'trypost.platforms.instagram-facebook.enabled' => true,
+        'services.instagram.client_id' => null,
+        'services.facebook.client_id' => 'facebook-app',
+    ]);
+
+    $instagram = collect(Platform::connectableOptions())->firstWhere('value', Platform::Instagram->value);
+
+    expect(data_get($instagram, 'has_credentials'))->toBeTrue()
+        ->and(data_get($instagram, 'connect_methods'))->toBe([Platform::InstagramFacebook->value]);
+});

@@ -28,8 +28,8 @@ const emit = defineEmits<{
     connected: [{ accountId: string | null; created: boolean }];
 }>();
 
-const { goTo, back, showDetails } = useConnectChannelDialog();
-const { openConnect, instagramMethods } = useNetworkConnect(
+const { goTo, goToPlanned, back, showDetails } = useConnectChannelDialog();
+const { openConnect, instagramMethods, hasCredentials } = useNetworkConnect(
     computed(() => props.platforms),
 );
 
@@ -42,6 +42,11 @@ const detailsPlatform = computed(() =>
 );
 
 const selectPlatform = (platform: string): void => {
+    if (!hasCredentials(platform)) {
+        goToPlanned(platform);
+        return;
+    }
+
     if (platform === Platform.Instagram) {
         goTo('instagram');
         return;
@@ -105,7 +110,7 @@ const selectInstagramMethod = (method: string): void => {
                         variant="ghost"
                         size="sm"
                         data-testid="connect-channel-planned"
-                        @click="goTo('planned')"
+                        @click="goToPlanned()"
                     >
                         <IconCalendarPlus class="size-4" aria-hidden="true" />
                         {{ $t('channels.planned.cta') }}
@@ -143,6 +148,7 @@ const selectInstagramMethod = (method: string): void => {
             <PlannedChannelStep
                 v-else-if="state.step === 'planned'"
                 :platforms="platforms"
+                :initial-platform="state.plannedPlatform"
                 @created="(result) => emit('connected', result)"
             />
         </template>

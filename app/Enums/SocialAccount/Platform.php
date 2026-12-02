@@ -476,6 +476,30 @@ enum Platform: string
         };
     }
 
+    /**
+     * Whether this install has the developer app (client id, bot token) a real
+     * connect needs. Without it the network's login page fails, so the app
+     * offers a planned channel for the network instead. Bluesky and Mastodon
+     * need nothing: they log in with the account's own credentials.
+     */
+    public function hasCredentials(): bool
+    {
+        return match ($this) {
+            self::Bluesky, self::Mastodon => true,
+            self::LinkedIn, self::LinkedInPage => filled(config('services.linkedin-openid.client_id')),
+            self::X => filled(config('services.x.client_id')),
+            self::TikTok => filled(config('services.tiktok.client_id')),
+            self::YouTube => filled(config('services.google.client_id')),
+            self::Facebook, self::InstagramFacebook => filled(config('services.facebook.client_id')),
+            self::Instagram => filled(config('services.instagram.client_id')),
+            self::Threads => filled(config('services.threads.client_id')),
+            self::Pinterest => filled(config('services.pinterest.client_id')),
+            self::GoogleBusiness => filled(config('services.google-business.client_id')),
+            self::Discord => filled(config('services.discord.client_id')) && filled(config('trypost.platforms.discord.bot_token')),
+            self::Telegram => filled(config('trypost.platforms.telegram.bot_token')),
+        };
+    }
+
     public function isEnabled(): bool
     {
         return (bool) config(
@@ -532,7 +556,7 @@ enum Platform: string
     }
 
     /**
-     * @return list<array{value: string, label: string, network: string, analytics: bool, text_only: bool, media_types: list<string>, connect_methods?: list<string>}>
+     * @return list<array{value: string, label: string, network: string, analytics: bool, text_only: bool, media_types: list<string>, has_credentials: bool, connect_methods?: list<string>}>
      */
     public static function connectableOptions(): array
     {
@@ -547,10 +571,19 @@ enum Platform: string
                     'analytics' => $platform->isIncludedInAnalytics(),
                     'text_only' => $platform->supportsTextOnly(),
                     'media_types' => array_map(fn (MediaType $type): string => $type->value, $platform->allowedMediaTypes()),
+                    'has_credentials' => $platform->hasCredentials(),
                 ];
 
                 if ($platform === self::Instagram) {
-                    $option['connect_methods'] = self::instagramConnectMethods();
+                    $methods = self::instagramConnectMethods();
+                    $ready = array_values(array_filter(
+                        $methods,
+                        fn (string $method): bool => self::from($method)->hasCredentials(),
+                    ));
+
+                    // Offer only the ways this install can actually log in with.
+                    $option['connect_methods'] = $ready !== [] ? $ready : $methods;
+                    $option['has_credentials'] = $ready !== [];
                 }
 
                 return $option;
