@@ -44,6 +44,12 @@ const emit = defineEmits<{
                         class="px-1 text-base leading-5 text-muted-foreground"
                         >{{ $t(`channels.platforms.${platform.value}`) }}</span
                     >
+                    <span
+                        v-if="platform.has_credentials === false"
+                        class="px-1 text-xs leading-4 text-sky-700 dark:text-sky-400"
+                        :data-testid="`connect-channel-planned-hint-${platform.value}`"
+                        >{{ $t('channels.planned.tile_hint') }}</span
+                    >
                 </span>
             </button>
             <button

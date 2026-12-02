@@ -15,6 +15,8 @@ export interface ConnectChannelState {
     reconnectId?: string;
     goalAccountId?: string;
     detailsPlatform?: string;
+    /** The network the planned-channel form starts on. */
+    plannedPlatform?: string;
     canGoBack: boolean;
 }
 
@@ -31,6 +33,28 @@ const openAt = (
     reconnectId?: string,
 ): void => {
     state.value = { id: ++nextId, flow: 'connect', step, reconnectId, canGoBack: false };
+};
+
+/** Opens the dialog straight on the planned-channel form, for a network this install cannot log in to. */
+const openPlanned = (platform?: string): void => {
+    state.value = {
+        id: ++nextId,
+        flow: 'connect',
+        step: 'planned',
+        plannedPlatform: platform,
+        canGoBack: false,
+    };
+};
+
+/** Moves an open dialog to the planned-channel form on a network. */
+const goToPlanned = (platform?: string): void => {
+    if (!state.value) return;
+    state.value = {
+        ...state.value,
+        step: 'planned',
+        plannedPlatform: platform,
+        canGoBack: true,
+    };
 };
 
 const openGoal = (accountId: string): void => {
@@ -81,6 +105,8 @@ export const useConnectChannelDialog = () => ({
     state: readonly(state),
     open,
     openAt,
+    openPlanned,
+    goToPlanned,
     openGoal,
     goTo,
     showDetails,

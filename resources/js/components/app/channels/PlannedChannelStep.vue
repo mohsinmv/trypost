@@ -23,6 +23,8 @@ import type { AvailablePlatform } from '@/types/app/social-account';
 
 const props = defineProps<{
     platforms: AvailablePlatform[];
+    /** The network to start on (the one clicked when it cannot be connected). */
+    initialPlatform?: string;
 }>();
 
 const emit = defineEmits<{
@@ -38,7 +40,12 @@ const http = useHttp<
     { platform: string; name: string; username: string },
     PlannedChannelResponse
 >({
-    platform: props.platforms[0]?.value ?? '',
+    platform:
+        props.platforms.find(
+            (platform) => platform.value === props.initialPlatform,
+        )?.value ??
+        props.platforms[0]?.value ??
+        '',
     name: '',
     username: '',
 });

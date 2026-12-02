@@ -330,5 +330,6 @@ return [
         'error' => 'The planned channel could not be added. Try again.',
         'not_connected' => 'Planned: not connected yet',
         'connect' => 'Connect account',
+        'tile_hint' => 'Plan posts, post by hand',
     ],
 ];

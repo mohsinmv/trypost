@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     IconAlertCircle,
     IconAlertTriangle,
@@ -36,6 +36,7 @@ import { channelName } from '@/types/app/channel';
 import {
     accountTypeKey,
     isConnectionLost,
+    type AvailablePlatform,
     type ChannelListRow,
     type ConnectedAccount,
 } from '@/types/app/social-account';
@@ -64,6 +65,19 @@ const lost = computed(() => isConnectionLost(props.channel));
 /** Added by hand to plan posts: not connected yet, so it offers to connect instead of reconnect. */
 const planned = computed(
     () => props.channel.status === SocialAccountStatus.Planned,
+);
+
+const page = usePage();
+
+/** Only a network this install has a developer app for can take the planned channel's place. */
+const canConnectPlanned = computed(
+    () =>
+        planned.value &&
+        (page.props.connectablePlatforms as AvailablePlatform[] | undefined)?.find(
+            (option) =>
+                option.value === props.channel.platform ||
+                option.network === props.channel.platform,
+        )?.has_credentials === true,
 );
 
 /** A connected channel that lacks a scope a feature needs (`missing_permissions`). */
@@ -266,7 +280,7 @@ const disconnect = (): void => {
 
         <div class="flex shrink-0 items-center justify-end gap-1 max-md:order-2">
             <Button
-                v-if="planned"
+                v-if="canConnectPlanned"
                 variant="outline"
                 size="sm"
                 class="max-md:hidden"
@@ -342,6 +356,7 @@ const disconnect = (): void => {
                                     {{ $t('channels.link_facebook_page') }}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
+                                    v-if="!planned || canConnectPlanned"
                                     :data-testid="`channel-menu-reconnect-${channel.id}`"
                                     @click="reconnect"
                                 >

@@ -11,6 +11,13 @@ export const useNetworkConnect = (
 ) => {
     const dialog = useConnectChannelDialog();
 
+    /** A network missing from the list is treated as ready, so a caller without the list keeps today's behaviour. */
+    const hasCredentials = (platform: string): boolean =>
+        toValue(platforms).find(
+            (option) =>
+                option.value === platform || option.value === connectEntry(platform),
+        )?.has_credentials !== false;
+
     const openConnect = (platform: string, reconnectId?: string) => {
         const url = connectUrl(platform, reconnectId);
 
@@ -26,6 +33,13 @@ export const useNetworkConnect = (
         options: { planned?: boolean } = {},
     ) => {
         const entry = connectEntry(platform);
+
+        // No developer app for this network: its login page would fail, so plan
+        // the channel instead (posted by hand, never connected).
+        if (!reconnectId && !hasCredentials(platform)) {
+            dialog.openPlanned(platform);
+            return;
+        }
 
         if (entry === Platform.Telegram) {
             dialog.openAt('telegram', reconnectId);
@@ -50,5 +64,5 @@ export const useNetworkConnect = (
             ],
     );
 
-    return { startConnect, openConnect, instagramMethods };
+    return { startConnect, openConnect, instagramMethods, hasCredentials };
 };

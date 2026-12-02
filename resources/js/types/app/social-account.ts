@@ -16,6 +16,8 @@ export interface AvailablePlatform {
     text_only?: boolean;
     media_types?: MediaType[];
     connect_methods?: string[];
+    /** This install has the developer app a real connect needs (`Platform::hasCredentials()`); without it the network is added as a planned channel. */
+    has_credentials?: boolean;
 }
 
 /** Where a channel stands on its weekly posting goal this week; no goal is null. */
